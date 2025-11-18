@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ShopEase — Modern E-commerce Experience</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Navigation Header -->
+    <header class="navbar">
+        <a href="#" class="logo" onclick="goHome()">
+            <span class="box">Shop</span>
+            <span class="logo-text">Ease</span>
+        </a>
+        <div class="search">
+            <input id="searchInput" placeholder="Search products, brands and more..." oninput="renderProducts()" />
+            <button onclick="renderProducts()">Search</button>
+        </div>
+        <div class="navlinks">
+            <div class="item" id="navAccount" onclick="openAuth()">
+                <div id="navHello">Hello, Guest</div>
+                <div class="nav-bold">Account & Lists</div>
+            </div>
+            <div class="item" onclick="openOrders()">Orders</div>
+            <div class="item" onclick="openProfile()">Profile</div>
+            <div class="item" onclick="openCartDisabled()">
+                Cart <span class="badge" id="orderCount">0</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container">
+        <!-- Top Bar with Hero and Profile Card -->
+        <div class="topbar">
+            <div class="hero">
+                <div class="banner">
+                    <h2>ShopEase — Modern E-commerce Experience</h2>
+                    <p class="small">Seamless one-click shopping experience. Place direct orders and track them in real-time from your profile dashboard.</p>
+                </div>
+            </div>
+            <div class="rightpanel">
+                <div class="profileBox" id="miniProfile">
+                    <div class="profile-header">
+                        <div class="avatar" id="miniAv">G</div>
+                        <div>
+                            <div id="miniName" class="profile-name">Guest</div>
+                            <div class="small" id="miniEmail">Not logged in</div>
+                        </div>
+                    </div>
+                    <div class="profile-actions">
+                        <button class="smallbtn" onclick="openAuth()">Login</button>
+                        <button class="smallbtn" onclick="openOrders()">My Orders</button>
+                    </div>
+                </div>
+                <div class="orderCard">
+                    <div class="order-header">
+                        <div>
+                            <div class="small">Orders</div>
+                            <div class="order-count" id="ordersSummary">0 orders</div>
+                        </div>
+                        <div class="order-icon">🚚</div>
+                    </div>
+                    <p class="small">Place direct orders from product pages. Track their status on your profile.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Layout: Sidebar + Products -->
+        <div class="layout">
+            <aside class="sidebar">
+                <h4>Shop by Category</h4>
+                <div class="categories">
+                    <button onclick="setCategory('all')">All Products</button>
+                    <button onclick="setCategory('electronics')">Electronics</button>
+                    <button onclick="setCategory('mobile')">Phones & Tablets</button>
+                    <button onclick="setCategory('audio')">Audio</button>
+                    <button onclick="setCategory('camera')">Cameras</button>
+                </div>
+                <div class="sidebar-info">
+                    <div class="small">Demo user: <strong>demo@shopease.com</strong> / <strong>demo123</strong></div>
+                    <button class="btn" onclick="openAuth('login')">Login / Signup</button>
+                </div>
+            </aside>
+
+            <section class="products-section">
+                <div class="controls">
+                    <div><strong id="resultTitle">Products</strong></div>
+                    <div class="small">Sort
+                        <select onchange="setSort(this.value)" id="sortSel">
+                            <option value="recommended">Recommended</option>
+                            <option value="price_asc">Price ↑</option>
+                            <option value="price_desc">Price ↓</option>
+                            <option value="name">Name</option>
+                        </select>
+                    </div>
+                </div>
+                <div id="productGrid" class="grid"></div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Product Detail Modal -->
+    <div id="productOverlay" class="overlay" onclick="closeOverlay(event)">
+        <div class="modal" onclick="event.stopPropagation()">
+            <div class="detailImg" id="detailImg"></div>
+            <div class="detailInfo">
+                <div class="detail-header">
+                    <div>
+                        <h2 id="detailTitle">Product</h2>
+                        <div class="small" id="detailBrand">Brand • Category</div>
+                    </div>
+                    <div class="detail-price-section">
+                        <div class="price" id="detailPrice">₹0</div>
+                        <div class="small" id="detailStock">In stock</div>
+                    </div>
+                </div>
+                <p class="small" id="detailDesc"></p>
+                <div class="detail-actions">
+                    <input id="buyQty" class="qty" type="number" min="1" value="1" />
+                    <button class="btn" onclick="placeDirectOrder()">Buy Now</button>
+                    <button class="btn alt" onclick="addToWishlist()">Add to Wishlist</button>
+                </div>
+                <div class="small">Click "Buy Now" to place a direct order (no cart). Orders will appear in your Profile / Orders list.</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Auth Modal -->
+    <div id="authOverlay" class="overlay" onclick="closeAuth(event)">
+        <div class="authBox" onclick="event.stopPropagation()">
+            <div id="authContent"></div>
+            <div class="small auth-note">Using localStorage for demo accounts. Demo: demo@shopease.com / demo123</div>
+        </div>
+    </div>
+
+    <!-- Orders Modal -->
+    <div id="ordersOverlay" class="overlay" onclick="closeOrders(event)">
+        <div class="authBox orders-modal" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <h3>Your Orders</h3>
+                <button class="btn alt" onclick="closeOrders()">Close</button>
+            </div>
+            <div id="ordersList"></div>
+        </div>
+    </div>
+
+    <!-- Profile Modal -->
+    <div id="profileOverlay" class="overlay" onclick="closeProfile(event)">
+        <div class="authBox profile-modal" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <h3>Profile</h3>
+                <button class="btn alt" onclick="logout()">Logout</button>
+            </div>
+            <div class="profile-content">
+                <div class="profile-header">
+                    <div class="avatar large" id="profileAvatar">G</div>
+                    <div>
+                        <div class="profile-name" id="profileName">Guest</div>
+                        <div class="small" id="profileEmail">Not logged in</div>
+                    </div>
+                </div>
+                <div class="edit-section">
+                    <label class="small">Edit Name</label>
+                    <input id="editName" class="input-field" />
+                    <button class="btn" onclick="saveProfile()">Save</button>
+                </div>
+                <h4>Your Orders</h4>
+                <div id="profileOrders"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+        ShopEase — A demo application for educational purposes. Designed with modern e-commerce principles.
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
